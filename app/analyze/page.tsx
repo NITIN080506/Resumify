@@ -40,7 +40,7 @@ type AnalysisResult = {
     | string;
 };
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === "development" ? "http://localhost:8000" : "");
 
 export default function AnalyzePage() {
   const router = useRouter();
@@ -66,6 +66,10 @@ export default function AnalyzePage() {
   }
 
   const uploadResume = async (selectedFile: File) => {
+    if (!API_BASE_URL) {
+      throw new Error("Backend URL is not configured. Set NEXT_PUBLIC_API_URL in Vercel.");
+    }
+
     const formData = new FormData();
     formData.append("file", selectedFile);
 
@@ -82,6 +86,10 @@ export default function AnalyzePage() {
   };
 
   const analyzeResume = async (resumeText: string, jobDescription: string) => {
+    if (!API_BASE_URL) {
+      throw new Error("Backend URL is not configured. Set NEXT_PUBLIC_API_URL in Vercel.");
+    }
+
     const response = await fetch(`${API_BASE_URL}/analyze`, {
       method: "POST",
       headers: {
