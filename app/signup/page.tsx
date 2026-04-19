@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/components/AuthProvider";
@@ -11,9 +11,8 @@ import LoadingAnimation from "@/components/LoadingAnimation";
 
 export default function SignupPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const nextPath = searchParams.get("next") || "/analyze";
-  const { signIn, isAuthenticated, isReady } = useAuth();
+  const { signUp, isAuthenticated, isReady } = useAuth();
+  const [nextPath, setNextPath] = useState("/analyze");
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -23,12 +22,19 @@ export default function SignupPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    const next = new URLSearchParams(window.location.search).get("next");
+    if (next) {
+      setNextPath(next);
+    }
+  }, []);
+
+  useEffect(() => {
     if (isReady && isAuthenticated) {
       router.replace(nextPath);
     }
   }, [isAuthenticated, isReady, nextPath, router]);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
 
@@ -50,7 +56,7 @@ export default function SignupPage() {
     setIsSubmitting(true);
 
     try {
-      signIn(email, password, name);
+      await signUp(email, password);
       router.replace(nextPath);
     } catch (signupError) {
       setError(signupError instanceof Error ? signupError.message : "Unable to create account.");
